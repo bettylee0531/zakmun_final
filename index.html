@@ -3201,7 +3201,7 @@ body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",san
 header{background:var(--p);color:#fff;padding:14px 20px}
 header h1{margin:0;font-size:20px;font-weight:700}
 header .sub{font-size:13px;opacity:.9;margin-top:2px}
-nav.tabs{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px}
+nav.tabs{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;flex-wrap:wrap}
 nav.tabs button{border:0;background:none;padding:12px 16px;font-size:15px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;font-family:inherit}
 nav.tabs button.on{color:var(--p);border-bottom-color:var(--p);font-weight:700}
 main{max-width:920px;margin:0 auto;padding:18px 16px 60px}
@@ -3242,29 +3242,50 @@ th{background:var(--pl);color:var(--pd)}
 .tag-id{font-size:11px;color:var(--muted);margin-right:4px}
 ul{padding-left:20px}
 .hidden{display:none}
+/* v2: 단계별 탭 */
+.modedesc{font-size:14px;color:var(--pd);background:var(--pl);border-radius:7px;padding:8px 12px;margin-bottom:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steps span{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.steps span.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:700}
+.model{font-family:"Consolas","D2Coding","Courier New",monospace;font-size:20px;background:#f4f8fb;border:1px dashed #9fb8cf;border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.model .lbl{font-family:"Pretendard","Malgun Gothic",sans-serif;font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+.m-ok{color:#1b7f3b}
+.m-bad{background:#ffd6d6;color:var(--bad)}
+.m-cur{border-bottom:2px solid var(--p)}
+.cloze{font-family:"Consolas","D2Coding","Courier New",monospace;font-size:20px;margin-top:10px;line-height:2.1;white-space:pre-wrap;word-break:break-word}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--p);background:#eef4fa;text-align:center;color:var(--p);font-weight:700;padding:0 6px;margin:0 2px;border-radius:4px 4px 0 0}
+.blank small{font-size:11px;vertical-align:super}
+.blankin{display:block;margin-top:10px}
+.blankin label{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--muted)}
+.blankin input{font-family:"Consolas","D2Coding","Courier New",monospace;font-size:18px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;min-width:220px;flex:1;max-width:420px}
+.blankin input:focus{outline:none;border-color:var(--p)}
 </style>
 </head>
 <body>
 <header>
   <h1>기말 영작 타자 연습</h1>
-  <div class="sub">영어작문 기말고사 · 2026년 12월 15일(화) 오후 · 한국어를 보고 영어를 파일과 똑같이 입력하기</div>
+  <div class="sub">영어작문 기말고사 · 2026년 12월 15일(화) 오후 · 따라 쓰기 → 빈칸 채우기 → 전체 문장 쓰기 순서로 연습하기</div>
 </header>
 <nav class="tabs">
-  <button data-tab="practice" class="on">타자 연습</button>
+  <button data-tab="copy">① 따라 쓰기</button>
+  <button data-tab="cloze">② 빈칸 채우기</button>
+  <button data-tab="full" class="on">③ 전체 문장 쓰기</button>
   <button data-tab="plan">암기 계획</button>
   <button data-tab="notes">헷갈리기 쉬운 부분</button>
 </nav>
 <main>
 <section id="practice">
   <div class="card">
+    <div class="steps"><span data-step="copy">① 따라 쓰기</span><span>→</span><span data-step="cloze">② 빈칸 채우기</span><span>→</span><span data-step="full">③ 전체 문장 쓰기</span></div>
+    <div class="modedesc" id="modedesc"></div>
     <div class="row">
       <label class="f">범위
         <select id="scope"></select>
       </label>
       <label class="f"><input type="checkbox" id="random"> 무작위 순서</label>
-      <label class="f"><input type="checkbox" id="wrongonly"> 틀린 문장만</label>
+      <label class="f"><input type="checkbox" id="wrongonly"> <span id="wrongonlylbl">틀린 문장만</span></label>
       <button class="btn" id="restart">처음부터</button>
-      <button class="btn" id="resetwrong" title="저장된 틀린 횟수를 모두 지웁니다">틀린 기록 초기화</button>
+      <button class="btn" id="resetwrong" title="이 탭에 저장된 틀린 횟수를 모두 지웁니다">틀린 기록 초기화</button>
       <div class="stats">
         <span>진행 <b id="prog">0 / 0</b></span>
         <span>정답 <b id="score">0</b></span>
@@ -3276,14 +3297,17 @@ ul{padding-left:20px}
     <div class="meta" id="qmeta"></div>
     <div class="ko" id="qko"></div>
     <div class="hint" id="qhint"></div>
+    <div class="model hidden" id="model"></div>
+    <div class="cloze hidden" id="cloze"></div>
     <textarea id="ans" rows="2" placeholder="영어 문장을 입력하고 Enter (줄바꿈은 Shift+Enter)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="blankin hidden" id="blankin"></div>
     <div class="row" style="margin-top:10px">
       <button class="btn primary" id="check">확인 (Enter)</button>
       <button class="btn" id="show">정답 보기</button>
       <button class="btn" id="next">다음 →</button>
     </div>
     <div class="result hidden" id="result"></div>
-    <div class="keys">Enter: 확인 → 한 번 더 누르면 다음 · 공백은 ␣, 줄바꿈은 ↵ 로 표시됩니다 · 틀린 횟수는 이 브라우저에 저장됩니다.</div>
+    <div class="keys" id="keys"></div>
   </div>
   <div class="card hidden" id="done">
     <h2>이번 회차 끝!</h2>
@@ -3291,6 +3315,7 @@ ul{padding-left:20px}
     <div class="row" style="margin-top:10px">
       <button class="btn primary" id="again">다시 풀기</button>
       <button class="btn" id="againwrong">틀린 문장만 다시</button>
+      <button class="btn hidden" id="gonextmode"></button>
     </div>
   </div>
 </section>
@@ -3302,20 +3327,129 @@ ul{padding-left:20px}
 (function(){
 const DATA = JSON.parse(document.getElementById('exam-data').textContent);
 const ITEMS = DATA.items;
+// 기존 키: 전체 문장 쓰기의 틀린 횟수 (형식 그대로 유지)
 const LS = 'engwriting_final_wrong_v1';
 let wrongCounts = {};
 try { wrongCounts = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e) { wrongCounts = {}; }
 function saveWrong(){ try { localStorage.setItem(LS, JSON.stringify(wrongCounts)); } catch(e){} }
+// 새 키: 따라 쓰기 / 빈칸 채우기의 틀린 횟수
+const LS_MODE = { copy: 'engwriting_final_copy_wrong_v1', cloze: 'engwriting_final_cloze_wrong_v1' };
+const modeWrong = { copy: {}, cloze: {} };
+Object.keys(LS_MODE).forEach(m=>{ try { modeWrong[m] = JSON.parse(localStorage.getItem(LS_MODE[m]) || '{}') || {}; } catch(e){ modeWrong[m] = {}; } });
+function saveModeWrong(m){ try { localStorage.setItem(LS_MODE[m], JSON.stringify(modeWrong[m])); } catch(e){} }
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function vis(ch, mark){ if(ch===' ') return mark ? '<span class="sp">␣</span>' : ' '; if(ch==='\n') return mark ? '<span class="sp">↵</span>' : '\n'; if(ch==='\t') return mark ? '<span class="sp">⇥</span>' : '\t'; return esc(ch); }
 
+// ================= 빈칸 생성 =================
+const PREP = new Set(['in','on','at','of','to','for','from','with','by','about','over','under','through','towards','beyond','round','across','into','out','since','during','till','until','within','except','excepting','beside','beneath','below','above','behind','before','after','along','onto','around','near','between','without','like','as','than','off','up','down','upon','against','among','past','throughout','despite']);
+const CONJ = new Set(['and','but','or','nor','while','if','when','whether','that','lest','because','though','although','unless','than','as','since','until','till','before','after','so','yet','however','either','neither','both','not']);
+const REL = new Set(['who','whom','whose','which','that','what','whoever','whichever','whatever','wherever','however','where','when','why','how']);
+const MODAL = new Set(['can','could','may','might','must','shall','should','will','would','cannot']);
+const AUX = new Set(['am','is','are','was','were','be','been','being','have','has','had','do','does','did','having']);
+const LOW = new Set(['a','an','the','i','he','she','it','we','they','you','me','him','her','us','them','my','his','its','our','their','your','this','these','those']);
+const IRREG_PP = new Set(['seen','been','done','gone','written','taken','given','known','shown','spoken','broken','chosen','driven','eaten','fallen','forgotten','hidden','stolen','worn','torn','born','bought','brought','caught','taught','thought','fought','sought','built','sent','spent','lent','kept','slept','left','felt','held','told','sold','found','heard','made','paid','said','laid','lost','meant','met','read','put','cut','hit','let','set','shut','run','come','become']);
+function norm(tok){ return tok.replace(/^[^A-Za-z0-9‘’']+/, '').replace(/[^A-Za-z0-9‘’']+$/, '').toLowerCase(); }
+function tokenize(s){
+  const toks = []; const re = /\S+/g; let m;
+  while((m = re.exec(s))) toks.push({t:m[0], s:m.index, e:m.index+m[0].length});
+  return toks;
+}
+function analyze(s){
+  const toks = tokenize(s);
+  const eqIdx = toks.findIndex(x=>x.t==='(=');
+  const mainEnd = eqIdx>0 ? eqIdx : toks.length; // "(=...)" 대안 표기 앞까지만 본문
+  toks.forEach((x,i)=>{
+    x.i = i; x.n = norm(x.t); x.alt = i>=mainEnd;
+    x.prevTo = i>0 && norm(toks[i-1].t)==='to';
+    x.first = i===0;
+  });
+  return {toks, mainEnd};
+}
+function score(x, heading){
+  const n = x.n; let sc = 1, cat = '기타';
+  if(!n) return {sc:0, cat};
+  const h = heading||'';
+  if(x.t.startsWith('(') && x.t.endsWith(')') && n){ return {sc:9, cat:'괄호'}; }
+  if(n==='to' && !x.first){ sc=7; cat='to부정사'; }
+  else if(MODAL.has(n) || /n[’']t$/.test(n)){ sc=7; cat='조동사'; }
+  else if(REL.has(n)){ sc=6; cat='관계사/접속사'; }
+  else if(PREP.has(n)){ sc=6; cat='전치사'; }
+  else if(CONJ.has(n)){ sc=6; cat='접속사'; }
+  else if(/ing$/.test(n) && n.length>4){ sc=6; cat='-ing'; }
+  else if(AUX.has(n)){ sc=4; cat='be/have/do'; }
+  else if((/ed$/.test(n) && n.length>3) || IRREG_PP.has(n)){ sc=4; cat='과거분사/과거'; }
+  else if(LOW.has(n)){ sc=0.5; cat='기타'; }
+  if(x.prevTo && n!=='to') sc += 2; // to 뒤 동사원형
+  if(/부정사/.test(h) && (n==='to' || x.prevTo)) sc += 2;
+  if(/동명사/.test(h) && /ing$/.test(n)) sc += 2;
+  if(/분사/.test(h) && !/동명사/.test(h) && (/ing$/.test(n) || /ed$/.test(n) || IRREG_PP.has(n))) sc += 2;
+  if(/전치사|접속사/.test(h) && (PREP.has(n)||CONJ.has(n))) sc += 2;
+  if(/관계사/.test(h) && REL.has(n)) sc += 2;
+  if(/조동사/.test(h) && (MODAL.has(n)||AUX.has(n))) sc += 2;
+  if(x.alt) sc -= 3;
+  if(x.first && sc<6) sc -= 0.5;
+  return {sc, cat};
+}
+// 문장마다 빈칸 버전 생성 (최대 3개). 각 버전 = 토큰 인덱스 배열
+function makeVersions(it){
+  const {toks} = analyze(it.english);
+  const cand = toks.map(x=>Object.assign({x}, score(x, it.heading))).filter(c=>c.sc>0);
+  cand.sort((a,b)=> b.sc-a.sc || a.x.i-b.x.i);
+  const versions = [];
+  const used = new Set();
+  const key = arr => arr.slice().sort((a,b)=>a-b).join(',');
+  const add = arr => { const k = key(arr); if(!used.has(k) && arr.length){ used.add(k); versions.push(arr.slice().sort((a,b)=>a-b)); } };
+  // 1, 2: 점수 높은 단어 하나씩
+  for(const c of cand){ if(versions.length>=2) break; add([c.x.i]); }
+  // 3: 문법적으로 중요한 단어 두 개 (가능하면 서로 다른 종류)
+  const top = cand.filter(c=>c.sc>=4);
+  if(top.length>=2){
+    const a = top[0];
+    const b = top.find(c=>c!==a && c.cat!==a.cat) || top[1];
+    add([a.x.i, b.x.i]);
+  }
+  for(const c of cand){ if(versions.length>=3) break; add([c.x.i]); }
+  // 그래도 부족하면 두 개짜리 조합
+  for(let p=0;p<cand.length && versions.length<3;p++) for(let q=p+1;q<cand.length && versions.length<3;q++) add([cand[p].x.i, cand[q].x.i]);
+  return versions.map((blanks, v)=>({it, v, blanks, toks, key: it.id+'#'+(v+1)}));
+}
+const CLOZE = [];
+const CLOZE_BY_ITEM = {};
+ITEMS.forEach(it=>{ const vs = makeVersions(it); CLOZE_BY_ITEM[it.id] = vs; vs.forEach(q=>CLOZE.push(q)); });
+
+// ================= 모드 =================
+const MODES = {
+  copy:  {label:'① 따라 쓰기', desc:'정답 영어 문장을 보면서 그대로 따라 쳐 보세요. 철자·대소문자·문장부호·공백을 눈에 익히는 단계예요. 입력하는 동안 위의 문장에 맞은 글자와 틀린 글자가 표시돼요.'},
+  cloze: {label:'② 빈칸 채우기', desc:'한국어와 빈칸이 있는 영어 문장을 보고 빈칸에 들어갈 말을 입력하세요. 한 문장이 빈칸 위치가 다른 여러 버전으로 나와요. 빈칸에 붙은 쉼표·마침표·괄호·따옴표까지 똑같이 입력해야 정답이에요.'},
+  full:  {label:'③ 전체 문장 쓰기', desc:'한국어만 보고 영어 문장 전체를 파일과 똑같이 입력하세요. 실제 시험과 같은 방식이에요. 괄호가 있는 문장은 괄호까지 입력해야 해요.'}
+};
+let mode = 'full';
+function wrongStore(){ return mode==='full' ? wrongCounts : modeWrong[mode]; }
+function saveWrongStore(){ if(mode==='full') saveWrong(); else saveModeWrong(mode); }
+function qItem(q){ return mode==='cloze' ? q.it : q; }
+function qKey(q){ return mode==='cloze' ? q.key : q.id; }
+
 // ---- tabs
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['practice','plan','notes'].forEach(t=>$(t).classList.toggle('hidden', t!==b.dataset.tab));
-});
+let practiceVisible = true;
+function setTab(t){
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
+  const isPractice = !!MODES[t];
+  $('practice').classList.toggle('hidden', !isPractice);
+  ['plan','notes'].forEach(s=>$(s).classList.toggle('hidden', s!==t));
+  if(isPractice && t!==mode){ mode = t; applyMode(); startRound(); }
+  else if(isPractice){ focusInput(); }
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function applyMode(){
+  $('modedesc').innerHTML = '<b>'+MODES[mode].label+'</b> · '+MODES[mode].desc;
+  document.querySelectorAll('.steps span[data-step]').forEach(s=>s.classList.toggle('on', s.dataset.step===mode));
+  $('wrongonlylbl').textContent = mode==='cloze' ? '틀린 문제만' : '틀린 문장만';
+  $('againwrong').textContent = mode==='cloze' ? '틀린 문제만 다시' : '틀린 문장만 다시';
+  $('keys').textContent = (mode==='cloze' ? 'Enter: 확인 → 한 번 더 누르면 다음 · 빈칸이 여러 개면 Tab으로 다음 빈칸 이동 · ' : 'Enter: 확인 → 한 번 더 누르면 다음 · ')
+    + '공백은 ␣, 줄바꿈은 ↵ 로 표시됩니다 · 틀린 횟수는 이 브라우저에 탭별로 저장됩니다.';
+}
 
 // ---- scope options
 const headingsMain = [], headingsAdd = [];
@@ -3334,12 +3468,15 @@ ITEMS.forEach(it=>{ const arr = it.section==='main'? headingsMain : headingsAdd;
 })();
 
 let queue = [], pos = 0, checked = false, correct = 0, wrong = 0, attemptWrongIds = new Set();
-function basePool(){
+function inScope(it){
   const v = $('scope').value;
-  let pool = ITEMS;
-  if(v==='main'||v==='추가') pool = ITEMS.filter(i=>i.section===v);
-  else if(v.includes('|')){ const [sec,hd]=v.split('|'); pool = ITEMS.filter(i=>i.section===sec&&i.heading===hd); }
-  if($('wrongonly').checked) pool = pool.filter(i => (wrongCounts[i.id]||0) > 0);
+  if(v==='main'||v==='추가') return it.section===v;
+  if(v.includes('|')){ const [sec,hd]=v.split('|'); return it.section===sec&&it.heading===hd; }
+  return true;
+}
+function basePool(){
+  let pool = mode==='cloze' ? CLOZE.filter(q=>inScope(q.it)) : ITEMS.filter(inScope);
+  if($('wrongonly').checked){ const st = wrongStore(); pool = pool.filter(q => (st[qKey(q)]||0) > 0); }
   return pool.slice();
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -3350,6 +3487,11 @@ function startRound(){
   $('done').classList.add('hidden');
   showItem();
 }
+function blankInputs(){ return Array.from($('blankin').querySelectorAll('input')); }
+function focusInput(){
+  setTimeout(()=>{ if(mode==='cloze'){ const b = blankInputs()[0]; if(b) b.focus(); } else $('ans').focus(); }, 0);
+}
+function visEdge(s){ const A=[...s]; return A.map((c,i)=>vis(c, c===' ' && (i===0 || i===A.length-1))).join(''); }
 function showItem(){
   checked = false;
   $('result').classList.add('hidden'); $('result').innerHTML='';
@@ -3357,21 +3499,75 @@ function showItem(){
   updateStats();
   if(pos >= queue.length){
     $('qcard').classList.add('hidden'); $('done').classList.remove('hidden');
-    $('donesum').innerHTML = queue.length===0 ? '이 범위에는 틀린 기록이 있는 문장이 없어요.' :
-      '총 '+queue.length+'문항 · 정답 <b>'+correct+'</b> · 오답 <b>'+wrong+'</b>' + (attemptWrongIds.size? '<br>이번에 틀린 문장: '+[...attemptWrongIds].join(', ') : '');
+    $('donesum').innerHTML = queue.length===0 ? '이 범위에는 틀린 기록이 있는 '+(mode==='cloze'?'문제가':'문장이')+' 없어요.' :
+      '총 '+queue.length+(mode==='cloze'?'문제':'문항')+' · 정답 <b>'+correct+'</b> · 오답 <b>'+wrong+'</b>' + (attemptWrongIds.size? '<br>이번에 틀린 '+(mode==='cloze'?'문제':'문장')+': '+[...attemptWrongIds].join(', ') : '');
+    const nx = mode==='copy' ? 'cloze' : mode==='cloze' ? 'full' : null;
+    $('gonextmode').classList.toggle('hidden', !nx);
+    if(nx) $('gonextmode').textContent = MODES[nx].label+' 하러 가기 →';
     return;
   }
   $('qcard').classList.remove('hidden');
-  const it = queue[pos];
+  const q = queue[pos];
+  const it = qItem(q);
   let meta = '<span class="chip">'+esc(it.id)+'</span><span class="chip">'+(it.section==='main'?'본 범위':'&lt;추가&gt;')+' · '+esc(it.heading)+'</span>';
+  if(mode==='cloze') meta += '<span class="chip">빈칸 버전 '+(q.v+1)+' / '+CLOZE_BY_ITEM[it.id].length+'</span>';
   if(it.korean_source==='translated_by_bot') meta += '<span class="chip bot">번역 (봇이 옮긴 한국어)</span>';
   else if((it.korean_source||'').startsWith('main_duplicate')) meta += '<span class="chip">한국어: 본 범위 '+esc(it.korean_source.split(':')[1])+'에서 가져옴</span>';
-  const wc = wrongCounts[it.id]||0;
+  const wc = wrongStore()[qKey(q)]||0;
   if(wc) meta += '<span class="chip wrong">누적 오답 '+wc+'회</span>';
+  if(mode!=='full'){ const wf = wrongCounts[it.id]||0; if(wf) meta += '<span class="chip wrong">전체 쓰기 오답 '+wf+'회</span>'; }
   $('qmeta').innerHTML = meta;
   $('qko').textContent = it.korean;
   $('qhint').textContent = it.korean_hint ? '힌트: '+it.korean_hint : '';
-  setTimeout(()=>$('ans').focus(), 0);
+
+  $('model').classList.toggle('hidden', mode!=='copy');
+  $('cloze').classList.toggle('hidden', mode!=='cloze');
+  $('ans').classList.toggle('hidden', mode==='cloze');
+  $('blankin').classList.toggle('hidden', mode!=='cloze');
+  if(mode==='copy') renderModel('');
+  if(mode==='cloze'){
+    renderCloze(q);
+    $('blankin').innerHTML = q.blanks.map((bi,k)=>'<label><span>빈칸 '+(k+1)+'</span><input type="text" data-k="'+k+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="빈칸 '+(k+1)+'에 들어갈 말"></label>').join('');
+    blankInputs().forEach(inp=>inp.addEventListener('keydown', onEnter));
+  }
+  focusInput();
+}
+function renderModel(typed){
+  const it = queue[pos]; if(!it || mode!=='copy') return;
+  const A=[...it.english], T=[...typed];
+  let h = '<span class="lbl">정답 문장 (그대로 따라 쓰세요)</span>';
+  A.forEach((c,i)=>{
+    const edge = c===' ' && (i===0 || i===A.length-1);
+    let cls = '';
+    if(i < T.length) cls = T[i]===c ? 'm-ok' : 'm-bad';
+    else if(i===T.length && typed.length) cls = 'm-cur';
+    h += '<span class="'+cls+'">'+vis(c, edge || cls==='m-bad')+'</span>';
+  });
+  if(T.length > A.length) h += '<span class="m-bad">'+T.slice(A.length).map(c=>vis(c,true)).join('')+'</span>';
+  $('model').innerHTML = h;
+}
+function renderCloze(q, filled){
+  const s = q.it.english; const A=[...s];
+  const blankOf = {}; q.blanks.forEach((bi,k)=> blankOf[bi]=k);
+  let h = '';
+  // 앞뒤 공백 표시
+  let p = 0;
+  const lead = s.length - s.replace(/^ +/,'').length;
+  for(let i=0;i<lead;i++) h += '<span class="sp">␣</span>';
+  q.toks.forEach((tk,ti)=>{
+    if(tk.s > p) h += esc(s.slice(Math.max(p,0), tk.s)).replace(/^ +/, m=> p<lead ? '' : m);
+    if(ti in blankOf){
+      const k = blankOf[ti];
+      if(filled) h += '<span class="blank" style="color:#1f2933">'+esc(tk.t)+'</span>';
+      else h += '<span class="blank">&nbsp;<small>'+(q.blanks.length>1? (k+1) : '')+'</small></span>';
+    } else h += esc(tk.t);
+    p = tk.e;
+  });
+  const tail = s.slice(p);
+  const tm = tail.match(/ +$/);
+  h += esc(tm ? tail.slice(0, tail.length-tm[0].length) : tail);
+  if(tm) h += '<span class="sp">'+'␣'.repeat(tm[0].length)+'</span>';
+  $('cloze').innerHTML = h;
 }
 function updateStats(){
   $('prog').textContent = Math.min(pos+1, queue.length) + ' / ' + queue.length;
@@ -3401,67 +3597,111 @@ function renderAnswer(ops){ // what the answer is, marking missing chars
 function renderTyped(ops){ // what was typed, marking wrong extra chars
   return ops.filter(o=>o.t!=='miss').map(o=> o.t==='eq' ? '<span class="d-ok">'+vis(o.c)+'</span>' : '<span class="d-bad">'+vis(o.c,true)+'</span>').join('');
 }
-function visEdge(s){ const A=[...s]; return A.map((c,i)=>vis(c, c===' ' && (i===0 || i===A.length-1))).join(''); }
 const QUOTES = {'\u2019':"'", '\u2018':"'", '\u02bc':"'", '\u201c':'"', '\u201d':'"'};
 function normQuotes(s){ return [...s].map(c=>QUOTES[c]||c).join(''); }
 function qname(c){ return (c==='\u2019'||c==='\u2018') ? '둥근 작은따옴표 ’' : (c==="'" ? "곧은 작은따옴표 '" : (c==='\u201c'||c==='\u201d') ? '둥근 큰따옴표 “ ”' : (c==='"' ? '곧은 큰따옴표 "' : c)); }
+function hintNotes(typed, ans){
+  const notes = [];
+  if(typed !== ans && normQuotes(typed) === normQuotes(ans)){
+    const diffs = [];
+    const A=[...ans], B=[...typed];
+    for(let k=0;k<A.length;k++){ if(A[k]!==B[k]) diffs.push('파일: '+qname(A[k])+' / 입력: '+qname(B[k])); }
+    notes.push('따옴표 모양만 달라요. ' + [...new Set(diffs)].join(', '));
+  }
+  if(typed.trim()===ans.trim() && typed!==ans) notes.push('앞이나 뒤의 공백만 달라요.');
+  return notes;
+}
+function wrongBlock(typed, ans, label){
+  const ops = diff(ans, typed);
+  return (label? '<div style="margin-top:8px"><b>'+label+'</b></div>' : '')
+    + '<div style="margin-top:6px"><b>내 입력</b><div class="mono">'+(typed? renderTyped(ops) : '<span class="sp">(비어 있음)</span>')+'</div></div>'
+    + '<div style="margin-top:6px"><b>정답</b><div class="mono">'+renderAnswer(ops)+'</div></div>'
+    + hintNotes(typed, ans).map(n=>'<div class="note">'+esc(n)+'</div>').join('');
+}
+function markWrong(q){
+  const st = wrongStore(); const k = qKey(q);
+  st[k] = (st[k]||0) + 1; saveWrongStore();
+}
 
 function check(){
   if(pos>=queue.length) return;
   if(checked){ next(); return; }
-  const it = queue[pos];
-  const typed = $('ans').value.replace(/\r\n?/g,'\n');
-  const ans = it.english;
-  const ok = typed === ans;
+  const q = queue[pos];
+  const it = qItem(q);
   checked = true;
   const r = $('result');
   r.classList.remove('hidden','ok','bad');
-  if(ok){
-    correct++;
-    r.classList.add('ok');
-    r.innerHTML = '<div class="verdict ok">정답! ✔</div><div class="mono">'+visEdge(ans)+'</div>';
-  } else {
-    wrong++;
-    attemptWrongIds.add(it.id);
-    wrongCounts[it.id] = (wrongCounts[it.id]||0) + 1; saveWrong();
-    const ops = diff(ans, typed);
-    let notes = [];
-    if(normQuotes(typed) === normQuotes(ans)){
-      const diffs = [];
-      const A=[...ans], B=[...typed];
-      for(let k=0;k<A.length;k++){ if(A[k]!==B[k]) diffs.push('파일: '+qname(A[k])+' / 입력: '+qname(B[k])); }
-      notes.push('따옴표 모양만 달라요. ' + [...new Set(diffs)].join(', '));
+  let ok;
+  if(mode==='cloze'){
+    const ins = blankInputs();
+    const res = q.blanks.map((bi,k)=>{ const typed = (ins[k]? ins[k].value : '').replace(/\r\n?/g,'\n'); const ans = q.toks[bi].t; return {typed, ans, ok: typed===ans, k}; });
+    ok = res.every(x=>x.ok);
+    if(ok){
+      r.classList.add('ok');
+      r.innerHTML = '<div class="verdict ok">정답! ✔</div>';
+      renderCloze(q, true);
+    } else {
+      r.classList.add('bad');
+      r.innerHTML = '<div class="verdict bad">오답 ✘</div>'
+        + res.map(x=> x.ok ? '<div style="margin-top:8px"><b>빈칸 '+(x.k+1)+'</b> <span class="verdict ok" style="font-size:14px">맞음 ✔</span> <span class="mono">'+esc(x.ans)+'</span></div>' : wrongBlock(x.typed, x.ans, '빈칸 '+(x.k+1))).join('')
+        + '<div style="margin-top:8px"><b>완성된 문장</b><div class="mono">'+visEdge(it.english)+'</div></div>'
+        + '<div class="legend">빨간 표시 = 잘못 입력하거나 더 넣은 글자 · 초록 표시 = 빠뜨린 글자 · ␣ = 공백</div>';
+      renderCloze(q, true);
     }
-    if(typed.trim()===ans.trim() && typed!==ans) notes.push('앞이나 뒤의 공백만 달라요.');
-    r.classList.add('bad');
-    r.innerHTML = '<div class="verdict bad">오답 ✘</div>'
-      + '<div style="margin-top:6px"><b>내 입력</b><div class="mono">'+(typed? renderTyped(ops) : '<span class="sp">(비어 있음)</span>')+'</div></div>'
-      + '<div style="margin-top:6px"><b>정답</b><div class="mono">'+renderAnswer(ops)+'</div></div>'
-      + notes.map(n=>'<div class="note">'+esc(n)+'</div>').join('')
-      + '<div class="legend">빨간 표시 = 잘못 입력하거나 더 넣은 글자 · 초록 표시 = 빠뜨린 글자 · ␣ = 공백</div>';
+  } else {
+    const typed = $('ans').value.replace(/\r\n?/g,'\n');
+    const ans = it.english;
+    ok = typed === ans;
+    if(ok){
+      r.classList.add('ok');
+      r.innerHTML = '<div class="verdict ok">정답! ✔</div><div class="mono">'+visEdge(ans)+'</div>';
+    } else {
+      r.classList.add('bad');
+      r.innerHTML = '<div class="verdict bad">오답 ✘</div>'
+        + wrongBlock(typed, ans, '')
+        + '<div class="legend">빨간 표시 = 잘못 입력하거나 더 넣은 글자 · 초록 표시 = 빠뜨린 글자 · ␣ = 공백</div>';
+    }
+    if(mode==='copy') renderModel(typed);
   }
+  if(ok) correct++;
+  else { wrong++; attemptWrongIds.add(mode==='cloze' ? q.key : it.id); markWrong(q); }
   updateStats();
 }
 function showAnswer(){
   if(pos>=queue.length) return;
-  const it = queue[pos];
+  const q = queue[pos];
+  const it = qItem(q);
   const r = $('result');
   r.classList.remove('hidden','ok','bad');
-  r.innerHTML = '<div><b>정답</b><div class="mono">'+visEdge(it.english)+'</div></div>';
+  if(mode==='cloze'){
+    r.innerHTML = q.blanks.map((bi,k)=>'<div><b>빈칸 '+(k+1)+' 정답</b><div class="mono">'+esc(q.toks[bi].t)+'</div></div>').join('')
+      + '<div style="margin-top:6px"><b>완성된 문장</b><div class="mono">'+visEdge(it.english)+'</div></div>';
+    renderCloze(q, true);
+  } else {
+    r.innerHTML = '<div><b>정답</b><div class="mono">'+visEdge(it.english)+'</div></div>';
+  }
 }
 function next(){ if(pos<queue.length){ pos++; showItem(); } }
 
 $('check').onclick = check;
 $('show').onclick = showAnswer;
 $('next').onclick = next;
-$('ans').addEventListener('keydown', e=>{
+function onEnter(e){
   if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(e.isComposing) return; check(); }
-});
+}
+$('ans').addEventListener('keydown', onEnter);
+$('ans').addEventListener('input', ()=>{ if(mode==='copy' && !checked && pos<queue.length) renderModel($('ans').value.replace(/\r\n?/g,'\n')); });
 ['scope','random','wrongonly'].forEach(id=>$(id).onchange = startRound);
 $('restart').onclick = startRound;
 $('again').onclick = startRound;
 $('againwrong').onclick = ()=>{ $('wrongonly').checked = true; startRound(); };
-$('resetwrong').onclick = ()=>{ if(confirm('저장된 틀린 횟수를 모두 지울까요?')){ wrongCounts={}; saveWrong(); startRound(); } };
+$('gonextmode').onclick = ()=>{ const nx = mode==='copy' ? 'cloze' : mode==='cloze' ? 'full' : null; if(nx){ $('wrongonly').checked = false; setTab(nx); window.scrollTo(0,0); } };
+$('resetwrong').onclick = ()=>{
+  if(confirm(MODES[mode].label+' 탭에 저장된 틀린 횟수를 모두 지울까요?' + (mode==='full'?'':' (다른 탭의 기록은 그대로 남아요)'))){
+    if(mode==='full'){ wrongCounts = {}; saveWrong(); } else { modeWrong[mode] = {}; saveModeWrong(mode); }
+    startRound();
+  }
+};
 
 // ---- plan
 (function(){
@@ -3474,7 +3714,7 @@ $('resetwrong').onclick = ()=>{ if(confirm('저장된 틀린 횟수를 모두 �
     const fmt = arr => arr.length? arr.map(x=> x==='전체' ? '전체 ('+ITEMS.length+')' : esc(x)+' ('+cnt(x)+')').join('<br>') + (arr.length>1||arr[0]!=='전체' ? '<br><b>소계 '+arr.reduce((s,x)=>s+cnt(x),0)+'</b>' : '') : '—';
     h += '<tr><td><b>'+esc(p.day)+'</b></td><td>'+fmt(p.new)+'</td><td>'+fmt(p.review)+'</td><td>'+esc(p.tip)+'</td></tr>';
   });
-  h += '</table><h3>공부 방법</h3><ul><li>한국어를 보고 영어로 직접 타이핑해 보세요(타자 연습 탭). 머릿속으로만 떠올리면 철자·문장부호를 놓치기 쉬워요.</li><li>한 번 틀린 문장은 ‘틀린 문장만’ 체크로 다시 돌려 보세요.</li><li>무작위 순서로 하면 앞뒤 문장 순서를 외워서 맞히는 것을 막을 수 있어요.</li></ul></div>';
+  h += '</table><h3>공부 방법</h3><ul><li>처음 외우는 문장은 ① 따라 쓰기로 철자와 문장부호를 눈에 익히고, ② 빈칸 채우기로 문법 포인트를 확인한 뒤, ③ 전체 문장 쓰기로 시험처럼 써 보세요.</li><li>한국어를 보고 영어로 직접 타이핑해 보세요(③ 전체 문장 쓰기 탭). 머릿속으로만 떠올리면 철자·문장부호를 놓치기 쉬워요.</li><li>한 번 틀린 문장은 ‘틀린 문장만’ 체크로 다시 돌려 보세요.</li><li>무작위 순서로 하면 앞뒤 문장 순서를 외워서 맞히는 것을 막을 수 있어요.</li></ul></div>';
   $('plan').innerHTML = h;
 })();
 
@@ -3492,8 +3732,11 @@ $('resetwrong').onclick = ()=>{ if(confirm('저장된 틀린 횟수를 모두 �
   $('notes').innerHTML = h;
 })();
 
+mode = 'copy';
+applyMode();
+document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab==='copy'));
 startRound();
-window.__practice = { check, next, get state(){ return {pos, correct, wrong, queue: queue.map(q=>q.id)}; } };
+window.__practice = { check, next, setTab, get state(){ return {mode, pos, correct, wrong, queue: queue.map(q=>qKey(q))}; }, get cloze(){ return CLOZE.map(q=>({key:q.key, blanks:q.blanks.map(b=>q.toks[b].t), sentence:q.it.english})); } };
 })();
 </script>
 </body>
